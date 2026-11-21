@@ -87,8 +87,92 @@
         height: 25px;
       }
 
+      .team-projects {
+        margin: 0 0 30px;
+      }
+
+      .project-videos {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+      }
+
+      .project-videos figure {
+        min-width: 0;
+        margin: 0;
+      }
+
+      .video-player {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        min-height: 200px;
+        background: #f0f0f0;
+      }
+
+      .video-preview,
+      .video-player iframe {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+
+      .video-preview img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .video-play {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        color: #222;
+        background: rgba(255, 255, 255, 0.9);
+      }
+
+      .video-preview:hover .video-play,
+      .video-preview:focus-visible .video-play {
+        background: #fff;
+      }
+
+      .video-preview:focus-visible {
+        outline: 2px solid #111;
+        outline-offset: 3px;
+      }
+
+      .project-videos figcaption {
+        margin-top: 8px;
+        font-size: 14px;
+        color: #444;
+      }
+
+      .project-videos figcaption a {
+        color: inherit;
+      }
+
+      .project-videos time {
+        white-space: nowrap;
+      }
+
       .publications li {
         margin-bottom: 15px;
+      }
+
+      @media (max-width: 700px) {
+        .project-videos {
+          grid-template-columns: 1fr;
+        }
       }
 
       @media (max-width: 600px) {
@@ -109,11 +193,37 @@
     <main class="wrapper">
       <p><img class="profile" src="asset/profile.jpg" alt="Hirokazu Ishida" height="200"></p>
 
-      <p><strong>I am a Researcher (July 2025 ~) and Robotics Team Lead (Dec 2025 ~)</strong> at <a href="https://www.sbintuitions.co.jp/en/">SB Intuitions</a>, specializing in large-scale robot learning. My primary focus is on architecting highly optimized data/software pipelines and the algorithmic side of robot learning. Yet, I am a roboticist at heart. I never hesitate to get my hands dirty in the team whenever necessary; whether it’s assembling fleet of robots, soldering, or spending days debugging complex hardware issues.</p>
+      <p><strong>I am a Robotics Team Lead</strong> at <a href="https://www.sbintuitions.co.jp/en/">SB Intuitions</a>, focusing on large-scale robot learning. I joined in July 2025 as the company's first robotics hire and helped lay the groundwork for the team, becoming its lead when it was formally established in December 2025. I lead the development of our core software stack for distributed training and real-world robot systems, as well as our data collection infrastructure, contributing directly to system design, implementation, and robot learning research. I also guide the team's technical direction, including software and hardware selection and the tasks we pursue. From the outset through summer 2026, I also spent much of my time assembling a fleet of robots, chasing down hardware issues, and teleoperating robots alongside the team (I'm arguably the team's best teleoperator).</p>
 
-      <p><strong>I am also a PhD student</strong> in the <a href="http://www.jsk.t.u-tokyo.ac.jp/">JSK Lab</a> at the University of Tokyo. My research focuses on developing learning methods for robotic skills (motion planning and manipulation) which explicitly take advantage of feasibility and capability assessment. Research range includes data-driven motion planning (IEEE T-RO 2025) and policy search for manipulation (IEEE RA-L 2021).</p>
+      <div class="team-projects">
+        <p>Selected demos from the robotics team @ SB Intuitions.</p>
+        <div class="project-videos">
+          <figure>
+            <div class="video-player">
+              <a class="video-preview" href="https://www.youtube.com/watch?v=7bq0L0L5xEE"
+                data-video-id="7bq0L0L5xEE" data-video-title="End-to-End Box Assembly with VLA model | SB Intuitions"
+                aria-label="Play video: End-to-end box assembly with a VLA model">
+                <img src="asset/box-assembly-preview.jpg" alt="" width="1280" height="720" loading="lazy">
+                <span class="video-play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" focusable="false"><path d="M9 5v14l11-7z" fill="currentColor"/></svg></span>
+              </a>
+            </div>
+            <figcaption><a href="https://www.youtube.com/watch?v=7bq0L0L5xEE">End-to-end box assembly with a VLA model</a> (<time datetime="2026-10">Oct. 2026</time>)</figcaption>
+          </figure>
+          <figure>
+            <div class="video-player">
+              <a class="video-preview" href="https://www.youtube.com/watch?v=jUfJPqX9e68"
+                data-video-id="jUfJPqX9e68" data-video-title="Fast End-to-End T-Shirt Folding from Unstructured States with Customized OpenArm | SB Intuitions"
+                aria-label="Play video: T-shirt folding from unstructured states with a customized OpenArm">
+                <img src="asset/tshirt-folding-preview.jpg" alt="" width="1280" height="720" loading="lazy">
+                <span class="video-play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" focusable="false"><path d="M9 5v14l11-7z" fill="currentColor"/></svg></span>
+              </a>
+            </div>
+            <figcaption><a href="https://www.youtube.com/watch?v=jUfJPqX9e68">T-shirt folding from unstructured states with a customized OpenArm</a> (<time datetime="2026-08">Aug. 2026</time>)</figcaption>
+          </figure>
+        </div>
+      </div>
 
-      <p><strong>Alongside research activities</strong>, I like writing fast and well modularized software. A notable work includes <a href="https://github.com/HiroIshida/plainmp">plainmp</a>: a highly tuned motion planning library for articulated robots written in C++ with Python bindings. It solves moderately complex planning problems (e.g., 8DOF Fetch in front of table) in less than 1ms on a laptop, which is, to my knowledge, significantly faster compared to standard implementations.</p>
+      <p><strong>I am also a PhD student</strong> in the <a href="http://www.jsk.t.u-tokyo.ac.jp/">JSK Lab</a> at the University of Tokyo. My research focuses on developing learning methods for robotic skills (motion planning and manipulation) which explicitly take advantage of feasibility and capability assessment. Research range includes data-driven motion planning (IEEE T-RO 2025) and policy search for manipulation (IEEE RA-L 2021). Alongside this research, I like writing fast, modular software. One example is <a href="https://github.com/HiroIshida/plainmp">plainmp</a>, a highly tuned motion planning library for articulated robots written in C++ with Python bindings. It solves moderately complex planning problems (e.g., 8DOF Fetch in front of table) in less than 1ms on a laptop, which is, to my knowledge, significantly faster compared to standard implementations.</p>
 
       <section aria-labelledby="contact">
         <h2 id="contact">Contact</h2>
@@ -163,6 +273,12 @@
       <section class="publications" aria-labelledby="other-publications">
         <h2 id="other-publications">Other publications</h2>
         <ul>
+          <li>H. Ichiwara, Y. Kaida, <strong>H. Ishida</strong>, Hardware-as-Regularization: Enhancing Data Consistency in Imitation Learning via an Adjustable Passive Compliant Leader Arm, <em>Conference on Robot Learning (CoRL)</em>, 2026, <a href="https://arxiv.org/abs/2610.22977">arXiv link</a>, <a href="https://sbintuitions.github.io/hardware-as-regularization/">Project page</a>.</li>
+
+          <li>K. Kawaharazuka, Y. Obinata, <strong>H. Ishida</strong>, J. Oh, T. Suzuki, S. Inoue, K. Yoneda, A. Iwata, K. Okada, MEVION: Low-Cost Open-Source Data Collection System for Powerful and High-Speed Dual-Arm Manipulation, <em>IEEE Robotics and Automation Practice (RAP)</em>, 2026, <a href="https://arxiv.org/abs/2607.17970">arXiv link</a>, <a href="https://ieeexplore.ieee.org/document/11619535">IEEE link</a>.</li>
+
+          <li>I. Yanokura, K. Matsuo, <strong>H. Ishida</strong>, S. Morita, A. Nakane, N. Yamaguchi, T. Makabe, K. Okada, scikit-robot: An Integrated Framework for Solving Structural Challenges in Dynamic Modeling for Reconfigurable Robotics, <em>Proceedings of the IEEE/SICE International Symposium on System Integration (SII)</em>, 2026, <a href="https://ieeexplore.ieee.org/document/11404513">IEEE link</a>.</li>
+
           <li>L. Wu, H. Jia, K. Kawaharazuka, <strong>H. Ishida</strong>, K. Okada, Dexterous Grasp Data Augmentation based on Grasp Synthesis with Fingertip Workspace Cloud and Contact-Aware Sampling, <em>Advanced Robotics</em>, 2025 (in press).</li>
 
           <li>J. Kawaguchi, O. Mori, T. Chujo, <strong>H. Ishida</strong>: Optical device, attitude control apparatus, and spacecraft. <em>United States patent</em> US 11,679,901. 2023 Jun 20, <a href="https://patents.google.com/patent/US11679901B2/en">link</a>.</li>
@@ -175,5 +291,23 @@
         </ul>
       </section>
     </main>
+    <script>
+      // Keep the page quiet and lightweight until a visitor chooses to play a demo.
+      document.querySelectorAll('.video-preview').forEach((preview) => {
+        preview.addEventListener('click', (event) => {
+          if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+
+          const player = document.createElement('iframe');
+          player.src = `https://www.youtube-nocookie.com/embed/${preview.dataset.videoId}?autoplay=1&playsinline=1&rel=0`;
+          player.title = preview.dataset.videoTitle;
+          player.referrerPolicy = 'strict-origin-when-cross-origin';
+          player.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+          player.allowFullscreen = true;
+          preview.replaceWith(player);
+          player.focus();
+        });
+      });
+    </script>
   </body>
 </html>
