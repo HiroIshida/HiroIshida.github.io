@@ -1,3 +1,4 @@
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -86,6 +87,50 @@ class BuildIgnoreTests(unittest.TestCase):
                 self.assertEqual(previous.read_text(), "previous successful build")
                 self.assertFalse((output / "valid.html").exists())
                 self.assertFalse((output / "index.html").exists())
+
+
+class ReadingLogTests(unittest.TestCase):
+    def test_notes_have_their_own_index_and_keep_paper_year_separate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            script = shutil.copy(build_post.ROOT / "build_post.py", root)
+            posts, notes = root / "post", root / "reading_log"
+            posts.mkdir()
+            notes.mkdir()
+            (posts / "article.md").write_text(METADATA + "Article\n", encoding="utf-8")
+            (notes / "old.md").write_text(
+                "---\ntitle: Earlier note\ndate: 2026-01-01\n---\n", encoding="utf-8"
+            )
+            paper = notes / "paper.md"
+            paper.write_text(
+                "---\ntitle: Vision & Control\ndate: 2026-12-13\npaper_authors: A, B\n"
+                "venue: ICLR (2018)\n---\nNote\n", encoding="utf-8",
+            )
+            subprocess.run([sys.executable, script], cwd=root, check=True, capture_output=True)
+
+            index = (notes / "index.html").read_text(encoding="utf-8")
+            note = (notes / "paper.html").read_text(encoding="utf-8")
+            articles = (posts / "index.html").read_text(encoding="utf-8")
+            self.assertIn('<h1>Reading Notes</h1>', index)
+            self.assertIn('datetime="2026-12-13"', index)
+            self.assertIn('<a href="paper.html">Vision &amp; Control</a>', index)
+            self.assertLess(index.index('href="paper.html"'), index.index('href="old.html"'))
+            self.assertIn("ICLR (2018)", index)
+            self.assertIn("ICLR (2018)", note)
+            self.assertIn('href="index.html">← Reading Notes', note)
+            self.assertIn(f'href="{build_post.SITE_URL}/reading_log/paper.html"', note)
+            self.assertIn(f'href="{build_post.SITE_URL}/reading_log/"', index)
+            self.assertNotIn("article.html", index)
+            self.assertIn("article.html", articles)
+            self.assertNotIn("paper.html", articles)
+
+            output = root / "_site" / "reading_log"
+            subprocess.run(
+                [sys.executable, script, "--output-dir", output, *notes.glob("*.md")],
+                cwd=root, check=True, capture_output=True,
+            )
+            self.assertEqual((output / "index.html").read_text(encoding="utf-8"), index)
+            self.assertEqual((output / "paper.html").read_text(encoding="utf-8"), note)
 
 
 if __name__ == "__main__":

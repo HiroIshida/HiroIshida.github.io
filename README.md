@@ -4,7 +4,31 @@ https://hiroishida.github.io/
 
 Edit `index.html` to update the content or the CSS in its `<style>` block.
 Images and other shared assets are kept in `asset/`. The homepage needs no build
-step. Posts are written in Markdown and converted with `build_post.py`.
+step. Run `uv run build_post.py` to generate both posts and reading notes from
+Markdown, with a separate index for each.
+
+## Reading Notes
+
+The homepage links to `reading_log/index.html`. Add a Markdown file to
+`reading_log/` and run `uv run build_post.py` to refresh the list, newest first.
+The note's `date` goes in the Date column. The Paper column shows the linked
+`title` and the same `venue` line as the note header. Include the publication
+year in `venue`, for example `ICLR (2018)` or `arXiv (2026)` for a preprint.
+
+```text
+---
+title: Estimate, Don't Imitate: Reusing Differentiable State-Based Policies for Visuomotor Control
+date: 2026-12-13
+paper_authors: Denis Shcherba, Adrian Abel, Eckart Cobo-Briesewitz, Paul Mattes, Wojciech Samek, Marc Toussaint
+venue: arXiv (2026)
+arxiv: 2609.34018
+---
+```
+
+Use `paper_authors` for the paper's authors and `author` for the person writing
+the note. The `arxiv` field takes the identifier. To build the notes separately
+in a staging directory, run
+`uv run build_post.py --output-dir _site/reading_log reading_log/*.md`.
 
 ## Posts
 
@@ -24,7 +48,7 @@ By default, the script converts every `post/*.md` and writes HTML next to each
 source: `post/nvidia_gpu_internal.md` becomes `post/nvidia_gpu_internal.html`.
 It also generates `post/index.html`, listing titles and dates with links to all
 posts, newest first. Both the article HTML and index HTML are ignored by Git; commit the
-Markdown and Python source instead. To choose another output directory:
+Markdown and Python source instead. To build just the posts in another directory:
 
 ```sh
 python3 build_post.py --output-dir _site/post
@@ -105,17 +129,17 @@ directory (including the unchanged homepage):
 python3 -m http.server 8000
 ```
 
-Then visit http://localhost:8000/post/.
+Then visit http://localhost:8000/reading_log/ or http://localhost:8000/post/.
 
 ## GitHub Pages
 
 For the initial migration, set **Settings → Pages → Build and deployment →
 Source → GitHub Actions**. Then push the workflow and sources to `master`.
-`.github/workflows/pages.yml` builds the posts using the same Python script and
+`.github/workflows/pages.yml` builds the posts and notes using the same Python script and
 deploys `_site/` on each push, or when run manually from the Actions tab.
 
 The published artifact contains root HTML files, `.nojekyll`, `asset/`, and the
-generated `post/*.html` (including the index). Markdown sources and local files
+generated `post/*.html` and `reading_log/*.html` (including both indexes). Markdown sources and local files
 are not published.
 The workflow uploads the HTML artifact directly; it does not commit HTML back
 to the repository. `_site/` is ignored by Git as well.

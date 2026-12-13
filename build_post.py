@@ -3,7 +3,7 @@
 # requires-python = ">=3.8"
 # dependencies = ["Markdown==3.7", "Pygments==2.18.0"]
 # ///
-"""Render post/*.md and an article index, optionally into --output-dir."""
+"""Render posts and reading notes with a separate index for each collection."""
 
 import argparse
 from datetime import date
@@ -56,6 +56,9 @@ STYLE = """
       .site-name { text-decoration: none; }
       main.wrapper { padding-top: 30px; padding-bottom: 30px; }
       .post-header { margin-bottom: 26px; }
+      .paper-title { font-weight: 700; line-height: 1.3; text-wrap: balance; }
+      .paper-authors { margin: 12px 0 6px; line-height: 1.5; text-wrap: balance; }
+      .paper-authors span { white-space: nowrap; }
       .post-nav { position: sticky; top: 0; z-index: 10; margin: 0 0 24px; padding: 12px 0; border-bottom: 1px solid var(--line); background: var(--paper); }
       .post-nav-title { display: none; }
       .post-nav ul { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; }
@@ -67,6 +70,10 @@ STYLE = """
       .post-list { margin: 24px 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
       .post-list li { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
       .post-list time { color: var(--muted); font-size: 14px; }
+      .reading-list td { vertical-align: top; font-size: 16px; line-height: 1.6; text-wrap: balance; }
+      .reading-list th:first-child, .reading-list td:first-child { width: 1%; white-space: nowrap; }
+      .reading-list time { color: var(--muted); font-size: 14px; }
+      .reading-list .metadata { margin-top: 3px; font-size: 14px; }
       p, ul, ol { margin: 0 0 18px; }
       h2 { margin: 34px 0 16px; font-size: 23px; line-height: 1.5; font-weight: 400; }
       h3 { margin: 24px 0 8px; font-size: 17px; font-weight: 600; }
@@ -84,7 +91,7 @@ STYLE = """
       table th, table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
       table thead { background: var(--wash); }
       table th { font-weight: 600; }
-      table td:last-child { color: var(--muted); }
+      article:not(.reading-log) table td:last-child { color: var(--muted); }
       .diagram { margin: 24px 0 28px; }
       .diagram-panel { padding: 12px 0; }
       .flow { display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr) 30px minmax(0, 1fr); align-items: stretch; }
@@ -204,10 +211,10 @@ def read_post(source):
     return metadata, body
 
 
-def page(title, description, canonical, body, navigation, mathjax=False):
+def page(title, description, canonical, body, navigation, mathjax=False, lang="ja"):
     script = '<script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-svg.js"></script>' if mathjax else ""
     return f'''<!doctype html>
-<html lang="ja">
+<html lang="{lang}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -234,51 +241,99 @@ def page(title, description, canonical, body, navigation, mathjax=False):
 '''
 
 
+def is_reading_note(source):
+    return source.absolute().parent.name == "reading_log"
+
+
+def paper_header(metadata):
+    authors = ", ".join(
+        f"<span>{escape(name.strip())}</span>"
+        for name in metadata.get("paper_authors", "").split(",") if name.strip()
+    )
+    author_line = f'<p class="paper-authors">{authors}</p>' if authors else ""
+    details = []
+    if metadata.get("venue"):
+        details.append(f'<span>{escape(metadata["venue"])}</span>')
+    if metadata.get("arxiv"):
+        arxiv = metadata["arxiv"]
+        details.append(f'<a href="https://arxiv.org/abs/{quote(arxiv)}">arXiv:{escape(arxiv)}</a>')
+    return f'''<h1 id="post-title" class="paper-title">{escape(metadata["title"])}</h1>
+          {author_line}
+          <div class="metadata">{" ".join(details)}</div>'''
+
+
 def render_post(source, metadata, body):
     published = metadata["date"]
-    content = f'''
-      <article aria-labelledby="post-title">
-        <header class="post-header">
-          <h1 id="post-title">{escape(metadata["title"])}</h1>
-          <div class="metadata">
+    byline = f'''<div class="metadata">
             <time datetime="{published.isoformat()}">{published.year}年{published.month}月{published.day}日</time>
             <span>{escape(metadata.get("author", AUTHOR))}</span>
-          </div>
+          </div>'''
+    if is_reading_note(source):
+        section, index_title = "reading_log", "Reading Notes"
+        article_class = ' class="reading-log"'
+        header = paper_header(metadata)
+        footer = byline + '<a href="index.html">← 読書メモ一覧へ戻る</a>'
+    else:
+        section, index_title = "post", "Posts"
+        article_class = ""
+        header = f'<h1 id="post-title">{escape(metadata["title"])}</h1>\n          {byline}'
+        footer = '<a href="index.html">← 記事一覧へ戻る</a>'
+    content = f'''
+      <article{article_class} aria-labelledby="post-title">
+        <header class="post-header">
+          {header}
         </header>
 {body}
-        <footer class="post-footer"><a href="index.html">← 記事一覧へ戻る</a></footer>
+        <footer class="post-footer">{footer}</footer>
       </article>
 '''
     return page(
         metadata["title"], metadata.get("description", metadata["title"]),
-        "/post/" + quote(source.with_suffix(".html").name), content,
-        '<a class="back-link" href="index.html">← Posts</a>', mathjax=True,
+        f"/{section}/" + quote(source.with_suffix(".html").name), content,
+        f'<a class="back-link" href="index.html">← {index_title}</a>', mathjax=True,
     )
 
 
-def render_index(posts):
+def render_index(posts, *, reading_log=False):
     items = []
     for filename, metadata in sorted(posts, key=lambda post: (-post[1]["date"].toordinal(), post[0])):
         published = metadata["date"].isoformat()
-        items.append(
-            f'<li><time datetime="{published}">{published}</time>'
-            f'<a href="{quote(filename)}">{escape(metadata["title"])}</a></li>'
+        stamp = f'<time datetime="{published}">{published}</time>'
+        link = f'<a href="{quote(filename)}">{escape(metadata["title"])}</a>'
+        if reading_log:
+            venue = escape(metadata.get("venue", ""))
+            detail = f'<div class="metadata">{venue}</div>' if venue else ""
+            items.append(f'<tr><td>{stamp}</td><td>{link}{detail}</td></tr>')
+        else:
+            items.append(f'<li>{stamp}{link}</li>')
+    home = '<a class="back-link" href="../index.html">← Home</a>'
+    if reading_log:
+        description = "Short notes on robotics and robot learning papers, written in Japanese."
+        body = (
+            f'<h1>Reading Notes</h1>\n<p>{description}</p>\n'
+            '<table class="reading-list">\n'
+            '<thead><tr><th scope="col">Date</th><th scope="col">Paper</th></tr></thead>\n'
+            '<tbody>\n' + "\n".join(items) + '\n</tbody>\n</table>'
         )
+        return page("Reading Notes", description, "/reading_log/", body, home, lang="en")
     body = '<h1>Posts</h1>\n<ul class="post-list">\n' + "\n".join(items) + '\n</ul>'
-    return page(
-        "Posts", "Hirokazu Ishidaの記事一覧。", "/post/", body,
-        '<a class="back-link" href="../index.html">← Home</a>',
-    )
+    return page("Posts", "Hirokazu Ishidaの記事一覧。", "/post/", body, home)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("sources", nargs="*", type=Path, help="Markdown files (default: post/*.md)")
-    parser.add_argument("--output-dir", type=Path, help="Output directory (default: next to each source)")
+    parser.add_argument("sources", nargs="*", type=Path,
+                        help="Markdown files (default: posts and reading notes)")
+    parser.add_argument("--output-dir", type=Path,
+                        help="Write one collection here (defaults to posts when no files are given)")
     args = parser.parse_args()
     sources = args.sources or sorted((ROOT / "post").glob("*.md"))
+    if not args.sources and not args.output_dir:
+        sources.extend(sorted((ROOT / "reading_log").glob("*.md")))
     if not sources:
         parser.error("no Markdown posts found")
+    if args.output_dir and len({is_reading_note(source) for source in sources}) > 1:
+        parser.error("posts and reading notes need separate output directories")
     outputs = {}
     indexes = {}
     for source in sources:
@@ -297,9 +352,10 @@ def main():
             outputs[destination] = render_post(source, metadata, body)
         except (OSError, ValueError) as error:
             parser.exit(1, f"{source}: {error}\n")
-        indexes.setdefault(destination.parent, []).append((destination.name, metadata))
-    for directory, posts in indexes.items():
-        outputs[directory / "index.html"] = render_index(posts)
+        key = (destination.parent, is_reading_note(source))
+        indexes.setdefault(key, []).append((destination.name, metadata))
+    for (directory, reading_log), posts in indexes.items():
+        outputs[directory / "index.html"] = render_index(posts, reading_log=reading_log)
     for destination, content in outputs.items():
         try:
             destination.parent.mkdir(parents=True, exist_ok=True)

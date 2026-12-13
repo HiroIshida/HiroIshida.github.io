@@ -36,6 +36,7 @@ jobs:
           cp *.html .nojekyll _site/
           cp -R asset _site/asset
           python build_post.py --output-dir _site/post
+          python build_post.py --output-dir _site/reading_log reading_log/*.md
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
