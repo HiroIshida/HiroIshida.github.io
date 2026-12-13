@@ -330,6 +330,8 @@ def main():
     sources = args.sources or sorted((ROOT / "post").glob("*.md"))
     if not args.sources and not args.output_dir:
         sources.extend(sorted((ROOT / "reading_log").glob("*.md")))
+    # The Pages build passes reading_log/*.md explicitly, including the writing guide.
+    sources = [s for s in sources if not (s.name == "AGENTS.md" and is_reading_note(s))]
     if not sources:
         parser.error("no Markdown posts found")
     if args.output_dir and len({is_reading_note(source) for source in sources}) > 1:

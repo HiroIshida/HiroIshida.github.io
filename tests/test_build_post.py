@@ -98,6 +98,7 @@ class ReadingLogTests(unittest.TestCase):
             posts.mkdir()
             notes.mkdir()
             (posts / "article.md").write_text(METADATA + "Article\n", encoding="utf-8")
+            (notes / "AGENTS.md").write_text("# Writing guidelines\n", encoding="utf-8")
             (notes / "old.md").write_text(
                 "---\ntitle: Earlier note\ndate: 2026-01-01\n---\n", encoding="utf-8"
             )
@@ -112,6 +113,8 @@ class ReadingLogTests(unittest.TestCase):
             note = (notes / "paper.html").read_text(encoding="utf-8")
             articles = (posts / "index.html").read_text(encoding="utf-8")
             self.assertIn('<h1>Reading Notes</h1>', index)
+            self.assertNotIn("AGENTS.html", index)
+            self.assertFalse((notes / "AGENTS.html").exists())
             self.assertIn('datetime="2026-12-13"', index)
             self.assertIn('<a href="paper.html">Vision &amp; Control</a>', index)
             self.assertLess(index.index('href="paper.html"'), index.index('href="old.html"'))
@@ -131,6 +134,7 @@ class ReadingLogTests(unittest.TestCase):
             )
             self.assertEqual((output / "index.html").read_text(encoding="utf-8"), index)
             self.assertEqual((output / "paper.html").read_text(encoding="utf-8"), note)
+            self.assertFalse((output / "AGENTS.html").exists())
 
 
 if __name__ == "__main__":

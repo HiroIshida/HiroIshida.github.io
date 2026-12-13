@@ -9,6 +9,9 @@ Markdown, with a separate index for each.
 
 ## Reading Notes
 
+See [reading_log/AGENTS.md](reading_log/AGENTS.md) for the writing guidelines.
+The build skips this file when generating the notes and their index.
+
 The homepage links to `reading_log/index.html`. Add a Markdown file to
 `reading_log/` and run `uv run build_post.py` to refresh the list, newest first.
 The note's `date` goes in the Date column. The Paper column shows the linked
