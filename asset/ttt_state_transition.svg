@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="320" viewBox="0 0 540 320" role="img" aria-labelledby="title desc">
+  <title id="title">TTT層の状態更新と読み出し</title>
+  <desc id="desc">入力を三通りに射影する。更新前の重みでkからvを予測し、二乗誤差の負の勾配に学習率を掛けて重みに加える。更新後の重みは次の時刻へ渡し、この重みでqから求めた出力は次の層へ渡す。</desc>
+  <defs>
+    <marker id="ink" viewBox="0 0 10 10" markerWidth="6" markerHeight="6" refX="9" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10 2 5Z" fill="#46515b"/>
+    </marker>
+    <marker id="blue" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="9" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10 2 5Z" fill="#326794"/>
+    </marker>
+    <marker id="orange" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="9" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10 2 5Z" fill="#b35b13"/>
+    </marker>
+    <style>
+      text { text-anchor: middle; fill: #19242d; font: italic 24px "Times New Roman", serif; }
+      .sub { font-size: 69%; }
+      .label { font: 15px "Helvetica Neue", Arial, "Noto Sans CJK JP", sans-serif; }
+      .state text { fill: #275981; }
+      .loss text { fill: #994907; }
+      .wire { fill: none; stroke: #46515b; stroke-width: 1.65; marker-end: url(#ink); }
+      .state .wire { stroke: #326794; stroke-width: 2.2; marker-end: url(#blue); }
+      .loss .wire { stroke: #b35b13; stroke-width: 2.2; marker-end: url(#orange); }
+      @media (max-width: 480px) {
+        .label { font-size: 18px; }
+        text { font-size: 27px; }
+      }
+    </style>
+  </defs>
+
+  <!-- Three projections of the same token. -->
+  <text x="214" y="22">x<tspan dy="5" class="sub">t</tspan></text>
+  <path d="M214 33V43" fill="none" stroke="#46515b" stroke-width="1.65"/>
+  <path class="wire" d="M214 43H66Q58 43 58 51V63"/>
+  <path class="wire" d="M214 43V63"/>
+  <path class="wire" d="M214 43H362Q370 43 370 51V63"/>
+  <circle cx="214" cy="43" r="3.1" fill="#46515b"/>
+  <g transform="translate(0 87)">
+    <text x="58">k<tspan class="sub" dy="5">t</tspan></text>
+    <text x="214">v<tspan class="sub" dy="5">t</tspan></text>
+    <text x="370">q<tspan class="sub" dy="5">t</tspan></text>
+  </g>
+  <path class="wire" d="M58 99V121"/>
+  <path class="wire" d="M214 99V121"/>
+  <path class="wire" d="M370 99V121"/>
+
+  <!-- The two calls to f use different states. -->
+  <g fill="#f6f8fa" stroke="#647582" stroke-width="1.35">
+    <rect x="11" y="123" width="94" height="66" rx="6"/>
+    <rect x="323" y="123" width="94" height="66" rx="6"/>
+  </g>
+  <text x="58" y="149">f</text>
+  <text x="58" y="178" class="label">予測</text>
+  <text x="370" y="149">f</text>
+  <text x="370" y="178" class="label">読み出し</text>
+  <path class="wire" d="M105 156H165"/>
+  <text x="135" y="144">v<tspan class="sub" dy="5">t</tspan></text>
+  <path d="M128 129L133 125L137 129" fill="none" stroke="#19242d" stroke-width="1.5"/>
+  <path class="wire" d="M417 156H480"/>
+  <text x="501" y="161">z<tspan class="sub" dy="5">t</tspan></text>
+  <text x="491" y="189" class="label">次の層へ</text>
+
+  <!-- Only the loss gradient changes the state. -->
+  <g class="loss">
+    <rect x="167" y="123" width="94" height="66" rx="6" fill="#fff6ed" stroke="#b35b13" stroke-width="1.4"/>
+    <text x="214" y="149">ℓ<tspan class="sub" dy="5">t</tspan></text>
+    <text x="214" y="178" class="label">二乗誤差</text>
+    <path class="wire" d="M214 189V256"/>
+    <text x="274" y="231">−η∇<tspan class="sub" dy="5">w</tspan><tspan dy="-5">ℓ</tspan><tspan class="sub" dy="5">t</tspan></text>
+  </g>
+
+  <!-- The updated state is used both here and at the next timestep. -->
+  <g class="state">
+    <path class="wire" d="M58 252V191"/>
+    <path class="wire" d="M370 252V191"/>
+    <text x="58" y="277">w<tspan class="sub" dy="5">t−1</tspan></text>
+    <text x="370" y="277">w<tspan class="sub" dy="5">t</tspan></text>
+    <text class="label" x="58" y="309">更新前</text>
+    <text class="label" x="370" y="309">更新後</text>
+    <path class="wire" d="M95 271H197"/>
+    <circle cx="214" cy="271" r="14" stroke="#326794" stroke-width="1.8" fill="none"/>
+    <path d="M206 271H222M214 263V279" fill="none" stroke="#326794" stroke-width="1.8"/>
+    <path class="wire" d="M228 271H346"/>
+    <path class="wire" d="M391 271H438"/>
+    <text x="491" y="277" class="label">次の時刻へ</text>
+  </g>
+</svg>
