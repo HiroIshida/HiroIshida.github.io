@@ -33,3 +33,15 @@ $$ W_{t} \leftarrow W_{t-1} - \alpha \nabla_{W_{t-1}} L_{ss}(x_{t} \mid W_{t-1},
 <div class="math-scroll">
 $$ (W_0, \theta') \leftarrow (W_0, \theta) - \beta \nabla_{(W_0, \theta)} L_{task}(x_{1:T} \mid W_{1:T}, \theta) $$
 </div>
+
+## 自己教師あり学習の詳細
+ナイーブには, \(x_t\) からなんらかの情報を欠損させた \(\tilde{x}_t\) のようなものを用意し, \(\lVert W \tilde{x}_t - x_t \rVert^2\) を損失とすることで自己教師あり学習はは可能となる. 
+ 本論文ではさらに, 動機1) 欠損させる情報の選択自体も学習させたい, 動機2) \(x_t\) の全情報を復元させる必要性はなく, 何を復元させるかも学習させたい, という動機で次のような自己教師ありタスクを設計している. まず
+
+$$ k_t = \theta_K x_t, \enspace v_t = \theta_V x_t, \enspace q_t = \theta_Q x_t $$
+
+としたとき,
+
+$$ \lVert f(k_t; W) - v_t \rVert^2 $$
+
+を損失とする. つまり \(k_t\) の学習により動機1が, \(v_t\) の学習により動機2が実現される. なお, \(q_t\) は内側ループには出現しない. これは学習された \(W_t\) をどう利用するかを定めるものであり, 内側ループでの更新後の重みを用いて \( z_t = f(q_t; W_t) \) としてTTT層の出力を計算する.  
